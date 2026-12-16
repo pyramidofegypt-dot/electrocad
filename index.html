@@ -64,9 +64,7 @@
     <button onclick="runCommand()">Собрать</button>
   </div>
 </div>
-
 <div class="breadcrumbs" id="breadcrumbs"></div>
-
 <div class="workspace">
   <div class="palette">
     <div class="palette-title">Уровни и Ветки</div>
@@ -85,7 +83,6 @@
     <button class="add-btn" onclick="addNode('socket')">+ Розетка (XS)</button>
     <button class="add-btn" onclick="addNode('motor')">+ Двигатель (M)</button>
   </div>
-
   <div class="canvas-wrap" id="canvas-wrap">
     <svg id="canvas"></svg>
     <div class="zoom-bar">
@@ -94,15 +91,9 @@
       <button onclick="changeZoom(0.2)">+</button>
     </div>
   </div>
-
   <div class="inspector" id="inspector">
-    <div class="insp-header">
-      <span id="insp-title">Элемент</span>
-      <span style="cursor:pointer;color:#94a3b8;" onclick="closeInspector()">✕</span>
-    </div>
-    <div id="drill-btn-wrap" style="display:none;">
-      <button id="drill-btn" style="width:100%;background:#0284c7;" onclick="enterSelectedNode()">📂 Открыть схему</button>
-    </div>
+    <div class="insp-header"><span id="insp-title">Элемент</span><span style="cursor:pointer;color:#94a3b8;" onclick="closeInspector()">✕</span></div>
+    <div id="drill-btn-wrap" style="display:none;"><button id="drill-btn" style="width:100%;background:#0284c7;" onclick="enterSelectedNode()">📂 Открыть схему</button></div>
     <div class="field"><label>Обозначение</label><input id="f-label" type="text" oninput="updateSelected()"></div>
     <div class="field"><label>Описание</label><textarea id="f-desc" oninput="updateSelected()"></textarea></div>
     <div class="field"><label id="f-p1-lbl">Номинал / Мощность</label><input id="f-p1" type="text" oninput="updateSelected()"></div>
@@ -111,27 +102,13 @@
     <button id="del-btn" style="background:#dc2626;margin-top:4px;" onclick="deleteSelected()">Удалить элемент</button>
   </div>
 </div>
-
 <div class="modal" id="code-modal">
   <div class="modal-card">
-    <div class="insp-header"><span>🛠 Обновление модулей (без Acode)</span><span style="cursor:pointer;" onclick="closeCodeModal()">✕</span></div>
-    <div class="field">
-      <label>Выберите модуль:</label>
-      <select id="mod-select" onchange="loadModToBox()">
-        <option value="ugo">UGO — Графика, провода, коробки, точки</option>
-        <option value="engine">ENGINE — Логика тока, клики, расстановка</option>
-        <option value="ai">AI — Команды генератора схем</option>
-      </select>
-    </div>
-    <button class="sec" onclick="copyModCode()">📋 Скопировать код модуля для отправки ИИ</button>
-    <div class="field">
-      <label>Или вставьте новый код от ИИ сюда:</label>
-      <textarea id="mod-textarea" placeholder="Вставьте обновлённый код от ИИ..."></textarea>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button style="flex:1;" onclick="applyModCode()">⚡ Применить и обновить</button>
-      <button class="sec" onclick="resetModCode()">Откат</button>
-    </div>
+    <div class="insp-header"><span>🛠 Обновление модулей</span><span style="cursor:pointer;" onclick="closeCodeModal()">✕</span></div>
+    <div class="field"><label>Модуль:</label><select id="mod-select" onchange="loadModToBox()"><option value="ugo">UGO — Графика</option><option value="engine">ENGINE — Логика</option><option value="ai">AI — Команды</option></select></div>
+    <button class="sec" onclick="copyModCode()">📋 Скопировать код модуля</button>
+    <div class="field"><label>Вставьте новый код:</label><textarea id="mod-textarea"></textarea></div>
+    <div style="display:flex;gap:6px;"><button style="flex:1;" onclick="applyModCode()">⚡ Применить</button><button class="sec" onclick="resetModCode()">Откат</button></div>
   </div>
 </div>
 <script id="default-ugo" type="text/plain">
@@ -145,10 +122,8 @@ window.UGO = {
   },
   renderNode(n, state, sel, hasPE, ports) {
     const sc = sel ? 'node-selected' : '', live = state.live, col = live ? '#dc2626' : '#64748b';
-    const bg = (live && n.type === 'lamp') ? '#fef08a' : '#ffffff';
-    const hw = (n.w || 84) / 2, hh = (n.h || 56) / 2;
+    const bg = (live && n.type === 'lamp') ? '#fef08a' : '#ffffff', hw = (n.w || 84) / 2, hh = (n.h || 56) / 2;
     let s = '';
-
     if (n.type === 'tp') {
       s = `<rect x="-55" y="-24" width="110" height="48" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><circle cx="-12" cy="0" r="12" fill="none" stroke="#0f172a" stroke-width="1.8"/><circle cx="12" cy="0" r="12" fill="none" stroke="#0f172a" stroke-width="1.8"/><text x="0" y="-31" text-anchor="middle" class="label-main">${n.label}</text><text x="64" y="-3" class="label-sub">${n.p1}</text><text x="64" y="11" class="label-sub">${n.p2}</text>`;
     } else if (n.type === 'vru' || n.type === 'shield') {
@@ -163,11 +138,11 @@ window.UGO = {
       const tx = n.closed ? -18 : -8;
       const pe = hasPE ? `<line x1="20" y1="${-hh}" x2="20" y2="${hh}" stroke="#16a34a" stroke-width="2.2"/><line x1="20" y1="${-hh}" x2="20" y2="${hh}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
       if (state.role === 'sw2_second') {
-        s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="-18" y1="${-hh}" x2="-18" y2="-12" stroke="#16a34a" stroke-width="2.4"/><line x1="-8" y1="${-hh}" x2="-8" y2="-12" stroke="#9333ea" stroke-width="2.4"/><circle cx="-18" cy="-12" r="3.2" fill="#16a34a"/><circle cx="-8" cy="-12" r="3.2" fill="#9333ea"/><circle cx="-13" cy="13" r="3.2" fill="${col}"/><line x1="-13" y1="13" x2="${tx}" y2="-12" stroke="${col}" stroke-width="2.6"/><polyline points="-13,13 2,13 2,${hh}" fill="none" stroke="${col}" stroke-width="2.4"/><line x1="11" y1="${-hh}" x2="11" y2="${hh}" stroke="#2563eb" stroke-width="2.2"/>${pe}<text x="${-hw - 8}" y="-2" text-anchor="end" class="label-main">${n.label}</text><text x="${-hw - 8}" y="11" text-anchor="end" class="label-sub">${n.closed ? 'ПОЗ.1' : 'ПОЗ.2'}</text>`;
+        s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="-18" y1="${-hh}" x2="-18" y2="-12" stroke="#16a34a" stroke-width="2.4"/><line x1="-8" y1="${-hh}" x2="-8" y2="-12" stroke="#9333ea" stroke-width="2.4"/><circle cx="-18" cy="-12" r="3.2" fill="#16a34a"/><circle cx="-8" cy="-12" r="3.2" fill="#9333ea"/><circle cx="-13" cy="13" r="3.2" fill="${col}"/><line x1="-13" y1="13" x2="${tx}" y2="-12" stroke="${col}" stroke-width="2.6"/><polyline points="-13,13 11,13 11,${-hh}" fill="none" stroke="${col}" stroke-width="2.4"/><line x1="4" y1="${-hh}" x2="4" y2="${hh}" stroke="#2563eb" stroke-width="2.2"/>${pe}<text x="${-hw - 8}" y="-2" text-anchor="end" class="label-main">${n.label}</text><text x="${-hw - 8}" y="11" text-anchor="end" class="label-sub">${n.closed ? 'ПОЗ.1' : 'ПОЗ.2'}</text>`;
       } else {
         s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="-13" y1="${-hh}" x2="-13" y2="-13" stroke="${col}" stroke-width="2.5"/><circle cx="-13" cy="-13" r="3.2" fill="${col}"/><circle cx="-18" cy="12" r="3.2" fill="#16a34a"/><circle cx="-8" cy="12" r="3.2" fill="#9333ea"/><line x1="-18" y1="12" x2="-18" y2="${hh}" stroke="#16a34a" stroke-width="2.4"/><line x1="-8" y1="12" x2="-8" y2="${hh}" stroke="#9333ea" stroke-width="2.4"/><line x1="-13" y1="-13" x2="${tx}" y2="12" stroke="${col}" stroke-width="2.6"/><line x1="11" y1="${-hh}" x2="11" y2="${hh}" stroke="#2563eb" stroke-width="2.2"/>${pe}<text x="${-hw - 8}" y="-2" text-anchor="end" class="label-main">${n.label}</text><text x="${-hw - 8}" y="11" text-anchor="end" class="label-sub">${n.closed ? 'ПОЗ.1' : 'ПОЗ.2'}</text>`;
       }
-    } else if (n.type === 'box') {
+     } else if (n.type === 'box') {
       const hasBottom = (ports || []).some(pt => pt.side === 'bottom');
       const sidePorts = (ports || []).filter(pt => pt.side === 'left' || pt.side === 'right');
       let maxY = hasBottom ? hh : -hh + 16, internal = '';
@@ -191,7 +166,7 @@ window.UGO = {
         internal += `<line x1="-18" y1="${-hh}" x2="-18" y2="${endT}" stroke="#16a34a" stroke-width="2.2"/><line x1="-8" y1="${-hh}" x2="-8" y2="${endT}" stroke="#9333ea" stroke-width="2.2"/>`;
       }
       const peMain = hasPE ? `<line x1="${xPE}" y1="${-hh}" x2="${xPE}" y2="${maxY}" stroke="#16a34a" stroke-width="2.2"/><line x1="${xPE}" y1="${-hh}" x2="${xPE}" y2="${maxY}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
-      s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="${xL}" y1="${-hh}" x2="${xL}" y2="${maxY}" stroke="${col}" stroke-width="2.2"/><line x1="${xN}" y1="${-hh}" x2="${xN}" y2="${maxY}" stroke="#2563eb" stroke-width="2.2"/>${peMain}${internal}<text x="${-hw - 8}" y="${-hh + 14}" text-anchor="end" class="label-main">${n.label}</text>`;
+      s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="${xL}" y1="${-hh}" x2="${xL}" y2="${maxY}" stroke="${col}" stroke-width="2.2"/><line x1="${xN}" y1="${-hh}" x2="${xN}" y2="${maxY}" stroke="#2563eb" stroke-width="2.2"/>${peMain}${internal}<text x="0" y="${hh + 14}" text-anchor="middle" class="label-main">${n.label}</text>`;
     } else if (n.type === 'lamp') {
       const pe = hasPE ? `<line x1="10" y1="-28" x2="10" y2="-16" stroke="#16a34a" stroke-width="2.2"/><line x1="10" y1="-28" x2="10" y2="-16" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/><circle cx="10" cy="-16" r="3" fill="#16a34a"/>` : '';
       s = `<line x1="-10" y1="-28" x2="-10" y2="-16" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-19" stroke="#2563eb" stroke-width="2.2"/>${pe}<circle cx="0" cy="0" r="19" fill="${bg}" stroke="#0f172a" stroke-width="2"/><line x1="-13" y1="-13" x2="13" y2="13" stroke="#0f172a" stroke-width="1.8"/><line x1="13" y1="-13" x2="-13" y2="13" stroke="#0f172a" stroke-width="1.8"/><circle cx="-10" cy="-16" r="3" fill="${col}"/><circle cx="0" cy="-19" r="3" fill="#2563eb"/><text x="26" y="4" class="label-main">${n.label}</text><text x="26" y="17" class="label-sub">${n.p1}</text>`;
@@ -200,4 +175,388 @@ window.UGO = {
       s = `<line x1="-10" y1="-28" x2="-10" y2="-18" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-18" stroke="#2563eb" stroke-width="2.2"/>${pe}<rect x="-24" y="-18" width="48" height="38" rx="6" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><path d="M -12 5 A 12 12 0 0 1 12 5" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="-10" cy="-15" r="2.8" fill="${col}"/><circle cx="0" cy="-15" r="2.8" fill="#2563eb"/><text x="32" y="4" class="label-main">${n.label}</text><text x="32" y="17" class="label-sub">${n.p1}</text>`;
     } else if (n.type === 'motor') {
       const pe = hasPE ? `<line x1="10" y1="-28" x2="10" y2="-18" stroke="#16a34a" stroke-width="2.2"/>` : '';
-      s = `<line x1="-10" y1="-28" x2="-10" y2="-18" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-20" stroke="#2563eb" stroke-width="2.2"/>${pe}<circle cx="0" cy="0" r="20" fill="${live ? '#dcfce7' : '#fff'}" stroke="#0f172a" stroke-width="2"/><text x="0" y="5" text-anchor=
+      s = `<line x1="-10" y1="-28" x2="-10" y2="-18" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-20" stroke="#2563eb" stroke-width="2.2"/>${pe}<circle cx="0" cy="0" r="20" fill="${live ? '#dcfce7' : '#fff'}" stroke="#0f172a" stroke-width="2"/><text x="0" y="5" text-anchor="middle" class="label-main">M</text><text x="28" y="4" class="label-main">${n.label}</text><text x="28" y="17" class="label-sub">${n.p1}</text>`;
+    }
+    return `<g class="node-group ${sc}" transform="translate(${n.x},${n.y})" onclick="onNodeClick('${n.id}')">${s}</g>`;
+  },
+  renderCable(a, b, port, cabLabel, state, hasPE, isSel) {
+    const lc = state.live ? '#dc2626' : '#94a3b8', lw = state.live ? 3 : 2.2, ey = b.y - (b.h || 56) / 2, sc = isSel ? 'cable-selected' : '';
+    const pathFn = (dxTop, dxBot, dy) => {
+      if (port.side === 'left' || port.side === 'right') return `M ${port.x} ${port.y + dy} L ${b.x + dxBot} ${port.y + dy} L ${b.x + dxBot} ${ey}`;
+      const my = (port.y + ey) / 2;
+      return `M ${port.x + dxTop} ${port.y} L ${port.x + dxTop} ${my + dy} L ${b.x + dxBot} ${my + dy} L ${b.x + dxBot} ${ey}`;
+    };
+    const lx = b.x - 24, ly = (port.side === 'bottom' ? (port.y + ey) / 2 + ey : port.y + ey) / 2 + 4;
+    if (port.hasTravelers) {
+      const sw = hasPE ? 46 : 38, wT1 = state.t1Live ? 3.2 : 2.2, wT2 = state.t2Live ? 3.2 : 2.2;
+      const botRet = (b.type === 'switch_2') ? 11 : 2;
+      const peW = hasPE ? `<path d="${pathFn(20, 20, 12)}" fill="none" stroke="#16a34a" stroke-width="2.2"/><path d="${pathFn(20, 20, 12)}" fill="none" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
+      return `<g class="cable-group ${sc}" onclick="onCableClick('${b.id}')"><path class="sheath-outer" d="${pathFn(0, 0, 0)}" fill="none" stroke="#94a3b8" stroke-width="${sw}" stroke-linejoin="round"/><path d="${pathFn(0, 0, 0)}" fill="none" stroke="#f8fafc" stroke-width="${sw - 4}" stroke-linejoin="round"/><path d="${pathFn(-18, -18, -6)}" fill="none" stroke="#16a34a" stroke-width="${wT1}"/><path d="${pathFn(-8, -8, 0)}" fill="none" stroke="#9333ea" stroke-width="${wT2}"/><path d="${pathFn(2, botRet, 6)}" fill="none" stroke="${lc}" stroke-width="${lw}"/>${peW}<text x="${lx - 6}" y="${ly}" text-anchor="end" class="label-main" style="font-size:11px;">${cabLabel}</text></g>`;
+    }
+    const sw = hasPE ? 34 : 24, isLoad = (b.type === 'lamp' || b.type === 'socket' || b.type === 'motor');
+    const dxL = isLoad ? -10 : -12, dxN = isLoad ? 0 : 4, dxPE = isLoad ? 10 : 16;
+    const peLine = hasPE ? `<path d="${pathFn(dxPE, dxPE, 7)}" fill="none" stroke="#16a34a" stroke-width="2.2"/><path d="${pathFn(dxPE, dxPE, 7)}" fill="none" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
+    return `<g class="cable-group ${sc}" onclick="onCableClick('${b.id}')"><path class="sheath-outer" d="${pathFn(0, 0, 0)}" fill="none" stroke="#94a3b8" stroke-width="${sw}" stroke-linejoin="round"/><path d="${pathFn(0, 0, 0)}" fill="none" stroke="#f8fafc" stroke-width="${sw - 4}" stroke-linejoin="round"/><path d="${pathFn(dxL, dxL, -5)}" fill="none" stroke="${lc}" stroke-width="${lw}"/><path d="${pathFn(dxN, dxN, 1)}" fill="none" stroke="#2563eb" stroke-width="2.2"/>${peLine}<text x="${lx}" y="${ly}" text-anchor="end" class="label-main" style="font-size:11px;">${cabLabel}</text></g>`;
+  }
+};
+</script>
+<script id="default-ai" type="text/plain">
+window.OFFLINE_AI = {
+  extractCount(t, d) { const m = t.match(/(\d+)/); return m ? Math.min(12, Math.max(1, parseInt(m[1], 10))) : d; },
+  createBranchLevel(project, branchId, title, kind, index) {
+    if (kind === 'pass_light') {
+      project.levels[branchId] = { title, isShield: true, hasPE: true, nodes: [
+        { id: branchId + "_qf", type: "breaker", label: `QF${index + 1}`, desc: "Автомат света", p1: "C10 1P", p2: "IP20", x: 300, y: 95, closed: true, parentId: null },
+        { id: branchId + "_sa1", type: "switch_2", label: "SA1", desc: "Проходной выкл. 1", p1: "10 А", p2: "IP54", x: 300, y: 235, closed: true, parentId: branchId + "_qf", cab: { label: "Каб. 1", spec: "3×1,5", len: "4 м", desc: "" } },
+        { id: branchId + "_kr1", type: "box", label: "КР-1", desc: "Коробка расключения", p1: "IP55", p2: "WAGO", x: 300, y: 380, closed: true, parentId: branchId + "_sa1", cab: { label: "Каб. 2", spec: "4×1,5", len: "5 м", desc: "" } },
+        { id: branchId + "_el1", type: "lamp", label: "EL1", desc: "Светильник", p1: "36 Вт", p2: "IP54", x: 140, y: 525, closed: true, parentId: branchId + "_kr1", cab: { label: "Каб. 3", spec: "3×1,5", len: "3 м", desc: "" } },
+        { id: branchId + "_sa2", type: "switch_2", label: "SA2", desc: "Проходной выкл. 2", p1: "10 А", p2: "IP54", x: 340, y: 525, closed: false, parentId: branchId + "_kr1", cab: { label: "Каб. 4", spec: "4×1,5", len: "6 м", desc: "" } }
+      ]};
+    } else if (kind === 'light') {
+      project.levels[branchId] = { title, isShield: true, hasPE: true, nodes: [
+        { id: branchId + "_qf", type: "breaker", label: `QF${index + 1}`, desc: "Автомат света", p1: "C10 1P", p2: "IP20", x: 300, y: 95, closed: true, parentId: null },
+        { id: branchId + "_kr", type: "box", label: "КР-1", desc: "Коробка", p1: "IP55", p2: "WAGO", x: 300, y: 235, closed: true, parentId: branchId + "_qf", cab: { label: "Каб. 1", spec: "3×1,5", len: "4 м", desc: "" } },
+        { id: branchId + "_sa", type: "switch_1", label: "SA1", desc: "Выключатель", p1: "10 А", p2: "IP54", x: 180, y: 385, closed: true, parentId: branchId + "_kr", cab: { label: "Каб. 2", spec: "3×1,5", len: "3 м", desc: "" } },
+        { id: branchId + "_el", type: "lamp", label: "EL1", desc: "Светильник", p1: "36 Вт", p2: "IP54", x: 420, y: 385, closed: true, parentId: branchId + "_kr", cab: { label: "Каб. 3", spec: "3×1,5", len: "3 м", desc: "" } }
+      ]};
+    } else {
+      project.levels[branchId] = { title, isShield: true, hasPE: true, nodes: [
+        { id: branchId + "_qd", type: "rcd", label: `QD${index}`, desc: "Дифавтомат розеток", p1: "C16 30мА", p2: "IP20", x: 300, y: 95, closed: true, parentId: null },
+        { id: branchId + "_kr", type: "box", label: "КР-1", desc: "Коробка розеток", p1: "IP55", p2: "WAGO", x: 300, y: 235, closed: true, parentId: branchId + "_qd", cab: { label: "Каб. 1", spec: "3×2,5", len: "5 м", desc: "" } },
+        { id: branchId + "_xs1", type: "socket", label: "XS1", desc: "Розетка 1", p1: "16 А", p2: "IP44", x: 180, y: 385, closed: true, parentId: branchId + "_kr", cab: { label: "Каб. 2", spec: "3×2,5", len: "3 м", desc: "" } },
+        { id: branchId + "_xs2", type: "socket", label: "XS2", desc: "Розетка 2", p1: "16 А", p2: "IP44", x: 420, y: 385, closed: true, parentId: branchId + "_kr", cab: { label: "Каб. 3", spec: "3×2,5", len: "4 м", desc: "" } }
+      ]};
+    }
+  },
+  execute(rawText, project, currentLevelId) {
+    const t = rawText.trim().toLowerCase();
+    if (!t) return false;
+    if (t.includes("расключ") || t.includes("через коробк")) {
+      const isPass = t.includes("проход") || t.includes("выключатели");
+      this.createBranchLevel(project, currentLevelId, project.levels[currentLevelId].title, isPass ? "pass_light" : "light", 1);
+      return { resetNav: false };
+    }
+    if (t.includes("ветк") || t.includes("лини")) {
+      const lvl = project.levels[currentLevelId], rootNode = lvl.nodes.find(n => !n.parentId) || lvl.nodes[0];
+      const idx = lvl.nodes.filter(n => n.type === "group").length + 1, brId = "br_" + Date.now().toString(36);
+      const isPass = t.includes("проход"), isSock = t.includes("розет");
+      const title = isPass ? `Проходной свет ${idx}` : (isSock ? `Розеточная группа ${idx}` : `Ветка освещения ${idx}`);
+      lvl.nodes.push({ id: brId, type: "group", label: title, desc: "Отдельная ветка", p1: isSock ? "C16" : "C10", p2: isSock ? "3×2,5" : "3×1,5", x: 300, y: 235, closed: true, parentId: rootNode ? rootNode.id : null });
+      this.createBranchLevel(project, brId, title, isPass ? "pass_light" : (isSock ? "socket" : "light"), idx);
+      return { resetNav: false };
+    }
+    return false;
+  }
+};
+</script>
+<script id="default-engine" type="text/plain">
+window.PROJECT = {
+  levels: {
+    root: { title: "Внешняя сеть (от ТП)", isShield: false, hasPE: true, nodes: [
+      { id: "tp1", type: "tp", label: "ТП-1", desc: "Подстанция 10/0,4 кВ", p1: "630 кВА", p2: "0,4 кВ", x: 300, y: 75, closed: true, parentId: null },
+      { id: "vru1", type: "vru", label: "ВРУ-1", desc: "Вводное устройство", p1: "250 А", p2: "4×95", x: 300, y: 205, closed: true, parentId: "tp1", cab: { label: "Каб. 1", spec: "АВБбШв 4×95", len: "45 м", desc: "" } },
+      { id: "sh1", type: "shield", label: "ЩР-1", desc: "Распределительный щит", p1: "63 А", p2: "5×16", x: 180, y: 335, closed: true, parentId: "vru1", cab: { label: "Каб. 2", spec: "ВВГнг 5×16", len: "18 м", desc: "" } }
+    ]},
+    sh1: { title: "ЩР-1 (Отходящие ветки)", isShield: true, hasPE: true, nodes: [
+      { id: "qf0", type: "breaker", label: "QF1 (Ввод)", desc: "Вводной автомат", p1: "C63 3P", p2: "IP20", x: 300, y: 95, closed: true, parentId: null },
+      { id: "br_light1", type: "group", label: "Ветка освещения 1", desc: "Проходной свет", p1: "C10", p2: "3×1,5 / 4×1,5", x: 180, y: 235, closed: true, parentId: "qf0" },
+      { id: "br_sock1", type: "group", label: "Розеточная группа 1", desc: "Розетки", p1: "C16", p2: "3×2,5", x: 420, y: 235, closed: true, parentId: "qf0" }
+    ]},
+    br_light1: { title: "Ветка освещения 1", isShield: true, hasPE: true, nodes: [
+      { id: "l1_qf", type: "breaker", label: "QF2", desc: "Автомат ветки", p1: "C10 1P", p2: "IP20", x: 300, y: 95, closed: true, parentId: null },
+      { id: "l1_sa1", type: "switch_2", label: "SA1", desc: "Проходной выкл. 1", p1: "10 А", p2: "IP54", x: 300, y: 235, closed: true, parentId: "l1_qf", cab: { label: "Каб. 1", spec: "3×1,5", len: "4 м", desc: "" } },
+      { id: "l1_kr1", type: "box", label: "КР-1", desc: "Коробка", p1: "IP55", p2: "WAGO", x: 300, y: 380, closed: true, parentId: "l1_sa1", cab: { label: "Каб. 2", spec: "4×1,5", len: "5 м", desc: "" } },
+      { id: "l1_el1", type: "lamp", label: "EL1", desc: "Светильник 1", p1: "36 Вт", p2: "IP54", x: 140, y: 525, closed: true, parentId: "l1_kr1", cab: { label: "Каб. 3", spec: "3×1,5", len: "3 м", desc: "" } },
+      { id: "l1_sa2", type: "switch_2", label: "SA2", desc: "Проходной выкл. 2", p1: "10 А", p2: "IP54", x: 340, y: 525, closed: false, parentId: "l1_kr1", cab: { label: "Каб. 4", spec: "4×1,5", len: "6 м", desc: "" } }
+    ]},
+    br_sock1: { title: "Розеточная группа 1", isShield: true, hasPE: true, nodes: [
+      { id: "s1_qd", type: "rcd", label: "QD1", desc: "Дифавтомат", p1: "C16 30мА", p2: "IP20", x: 300, y: 95, closed: true, parentId: null },
+      { id: "s1_xs1", type: "socket", label: "XS1", desc: "Розетка 1", p1: "16 А", p2: "IP44", x: 300, y: 235, closed: true, parentId: "s1_qd", cab: { label: "Каб. 1", spec: "3×2,5", len: "5 м", desc: "" } }
+    ]}
+  }
+};
+let currentLevelId = "root", navStack = ["root"], selectedNodeId = null, selectedCableChildId = null, lastTapKey = null, lastTapTime = 0, zoomLevel = 1.0;
+window.changeZoom = d => { zoomLevel = Math.min(2.2, Math.max(0.5, +(zoomLevel + d).toFixed(2))); document.getElementById("canvas").style.transform = `scale(${zoomLevel})`; };
+window.resetZoom = () => { zoomLevel = 1.0; document.getElementById("canvas").style.transform = `scale(1)`; };
+function analyzeTopology(nodes) {
+  const live = new Set(), map = {}, nodeState = {}, travelerEdges = new Set();
+  nodes.forEach(n => { map[n.id] = n; nodeState[n.id] = { live: false, role: 'normal', hasTravelers: false }; });
+  const hasSupply = n => !n ? false : (((n.type === "breaker" || n.type === "rcd") && n.closed === false) ? false : (!n.parentId ? true : hasSupply(map[n.parentId])));
+  const sw2List = nodes.filter(n => n.type === "switch_2");
+  let t1Live = false, t2Live = false;
+  if (sw2List.length >= 2) {
+    const first = sw2List[0], second = sw2List[1];
+    nodeState[first.id].role = 'sw2_first'; nodeState[second.id].role = 'sw2_second';
+    t1Live = hasSupply(first) && first.closed; t2Live = hasSupply(first) && !first.closed;
+    let curr = second;
+    while (curr && curr.id !== first.id) { travelerEdges.add(curr.id); if (curr.type === "box") nodeState[curr.id].hasTravelers = true; curr = map[curr.parentId]; }
+  }
+  const getBoxCluster = sb => { const cl = new Set([sb]); let add = true; while (add) { add = false; nodes.forEach(n => { if (n.type === "box" && !cl.has(n)) { const p = map[n.parentId]; if ((p && cl.has(p)) || Array.from(cl).some(b => b.parentId === n.id)) { cl.add(n); add = true; } } }); } return cl; };
+  const getBranchSwitches = n => {
+    const sw = new Set(); let curr = n;
+    while (curr) {
+      if (curr.type === "breaker" || curr.type === "rcd") break;
+      if (curr.type === "switch_1" || curr.type === "switch_2") sw.add(curr);
+      if (curr.type === "box") getBoxCluster(curr).forEach(box => { nodes.filter(x => x.parentId === box.id && (x.type === "switch_1" || x.type === "switch_2")).forEach(s => sw.add(s)); let up = map[box.parentId]; while (up && up.type !== "breaker" && up.type !== "rcd") { if (up.type === "switch_1" || up.type === "switch_2") sw.add(up); up = map[up.parentId]; } });
+      curr = map[curr.parentId];
+    }
+    return Array.from(sw);
+  };
+  nodes.forEach(n => {
+    if (!hasSupply(n)) return;
+    if (n.type === "lamp" || n.type === "motor" || n.type === "box") {
+      const sw = getBranchSwitches(n), sw1 = sw.filter(s => s.type === "switch_1"), sw2 = sw.filter(s => s.type === "switch_2");
+      if (n.type !== "box") { if (sw1.some(s => !s.closed) || (sw2.length === 1 && !sw2[0].closed) || (sw2.length >= 2 && sw2[0].closed !== sw2[1].closed)) return; }
+      else if (sw2.length >= 2 && sw2[0].closed !== sw2[1].closed) return;
+    }
+    live.add(n.id); nodeState[n.id].live = true;
+  });
+  return { live, nodeState, travelerEdges, t1Live, t2Live };
+}
+ function autoLayout(nodes, isShield) {
+  const kids = {}, roots = [];
+  nodes.forEach(n => {
+    n.w = n.type === "tp" ? 110 : (n.type === "vru" || n.type === "shield" ? 100 : (n.type === "group" ? 136 : 84)); n.h = 56;
+    if (!n.parentId || !nodes.find(p => p.id === n.parentId)) roots.push(n); else (kids[n.parentId] = kids[n.parentId] || []).push(n);
+  });
+  nodes.forEach(n => { const c = kids[n.id] || []; if (c.length > 2) n.h = Math.max(56, 26 + Math.ceil(c.length / 2) * 34); });
+  let col = 0;
+  const place = (n, d) => { n.y = (isShield ? 95 : 70) + d * 155; const c = kids[n.id] || []; if (!c.length) { n.x = 150 + col * 210; col++; } else { c.forEach(k => place(k, d + 1)); n.x = (c[0].x + c[c.length - 1].x) / 2; } };
+  roots.forEach(r => place(r, 0));
+}
+function buildPorts(nodes, travelerEdges) {
+  const portsByParent = {}, cableByChild = {}; let cabNum = 1;
+  nodes.forEach(parent => {
+    const children = nodes.filter(x => x.parentId === parent.id).sort((a, b) => a.x - b.x);
+    portsByParent[parent.id] = []; if (!children.length) return;
+    const hw = parent.w / 2, hh = parent.h / 2;
+    const reg = (ch, side, x, y, ox, oy) => {
+      const pt = { side, x, y, ox, oy, hasTravelers: travelerEdges.has(ch.id) };
+      portsByParent[parent.id].push(pt);
+      if (!ch.cab) ch.cab = { label: `Каб. ${cabNum}`, spec: pt.hasTravelers ? "4×1,5" : "3×1,5", len: "5 м", desc: "" };
+      cabNum++; cableByChild[ch.id] = { parent, child: ch, port: pt };
+    };
+    if (children.length === 1) { reg(children[0], 'bottom', parent.x, parent.y + hh, 0, hh); return; }
+    const leftKids = children.filter(c => c.x < parent.x - 10), centerKids = children.filter(c => Math.abs(c.x - parent.x) <= 10), rightKids = children.filter(c => c.x > parent.x + 10);
+    leftKids.forEach((ch, i) => { const oy = -hh + 14 + i * ((parent.h - 28) / Math.max(1, leftKids.length)); reg(ch, 'left', parent.x - hw, parent.y + oy, -hw, oy); });
+    centerKids.forEach(ch => reg(ch, 'bottom', parent.x, parent.y + hh, 0, hh));
+    rightKids.slice().reverse().forEach((ch, i) => { const oy = -hh + 14 + i * ((parent.h - 28) / Math.max(1, rightKids.length)); reg(ch, 'right', parent.x + hw, parent.y + oy, hw, oy); });
+  });
+  return { portsByParent, cableByChild };
+}
+window.togglePE = () => { const lvl = PROJECT.levels[currentLevelId], h = lvl.hasPE !== false; if (h && !confirm("Удалить шину PE?")) return; lvl.hasPE = !h; render(); };
+window.render = function() {
+  const lvl = PROJECT.levels[currentLevelId], isShield = lvl.isShield || currentLevelId !== "root", hasPE = lvl.hasPE !== false;
+  autoLayout(lvl.nodes, isShield);
+  const { live, nodeState, travelerEdges, t1Live, t2Live } = analyzeTopology(lvl.nodes);
+  const { portsByParent, cableByChild } = buildPorts(lvl.nodes, travelerEdges);
+  const svg = document.getElementById("canvas"), minX = Math.min(0, ...lvl.nodes.map(n => n.x - 150)), maxX = Math.max(480, ...lvl.nodes.map(n => n.x + 170)), maxY = Math.max(580, ...lvl.nodes.map(n => n.y + 110)), w = maxX - minX;
+  svg.setAttribute("viewBox", `${minX} 0 ${w} ${maxY}`); svg.style.width = Math.max(window.innerWidth, w) + "px"; svg.style.height = maxY + "px";
+  let out = "";
+  if (isShield) {
+    out += UGO.renderBuses(w, hasPE);
+    const r = lvl.nodes.find(n => !n.parentId);
+    if (r) {
+      const pe = hasPE ? `<line x1="${r.x + 16}" y1="33" x2="${r.x + 16}" y2="${r.y - r.h/2}" stroke="#16a34a" stroke-width="2.2"/><line x1="${r.x + 16}" y1="33" x2="${r.x + 16}" y2="${r.y - r.h/2}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/><circle cx="${r.x + 16}" cy="33" r="3.5" fill="#16a34a"/>` : '';
+      out += `<line x1="${r.x - 12}" y1="0" x2="${r.x - 12}" y2="${r.y - r.h/2}" stroke="#dc2626" stroke-width="3"/><line x1="${r.x + 4}" y1="17" x2="${r.x + 4}" y2="${r.y - r.h/2}" stroke="#2563eb" stroke-width="2.2"/><circle cx="${r.x + 4}" cy="17" r="3.5" fill="#2563eb"/>${pe}`;
+    }
+  }
+  Object.values(cableByChild).forEach(({ parent, child, port }) => {
+    const isLive = live.has(parent.id) && (parent.type === "switch_2" || parent.closed !== false);
+    out += UGO.renderCable(parent, child, port, child.cab.label, { live: isLive, t1Live, t2Live }, hasPE, selectedCableChildId === child.id);
+  });
+  lvl.nodes.forEach(n => { out += UGO.renderNode(n, nodeState[n.id], n.id === selectedNodeId, hasPE, portsByParent[n.id]); });
+  svg.innerHTML = out;
+  document.getElementById("breadcrumbs").innerHTML = navStack.map((id, i) => `<span class="crumb" onclick="jumpToLevel(${i})">${PROJECT.levels[id]?.title || id}</span>${i < navStack.length - 1 ? " ❯ " : ""}`).join("");
+};
+ window.jumpToLevel = i => {
+  navStack = navStack.slice(0, i + 1);
+  currentLevelId = navStack[i];
+  selectedNodeId = null;
+  selectedCableChildId = null;
+  closeInspector();
+  render();
+};
+
+window.onNodeClick = id => {
+  const now = Date.now(), key = "n_" + id;
+  const dbl = (lastTapKey === key && (now - lastTapTime) < 400);
+  lastTapKey = key;
+  lastTapTime = now;
+  const n = PROJECT.levels[currentLevelId].nodes.find(x => x.id === id);
+  if (!n) return;
+  selectedNodeId = id;
+  selectedCableChildId = null;
+  if (dbl) {
+    openNodeInspector(n);
+    render();
+    return;
+  }
+  if (["breaker", "rcd", "switch_1", "switch_2"].includes(n.type)) n.closed = !n.closed;
+  render();
+};
+
+window.onCableClick = id => {
+  const now = Date.now(), key = "c_" + id;
+  const dbl = (lastTapKey === key && (now - lastTapTime) < 400);
+  lastTapKey = key;
+  lastTapTime = now;
+  const ch = PROJECT.levels[currentLevelId].nodes.find(x => x.id === id);
+  if (!ch) return;
+  selectedCableChildId = id;
+  selectedNodeId = null;
+  if (dbl) openCableInspector(ch);
+  render();
+};
+
+window.enterSelectedNode = () => {
+  const n = PROJECT.levels[currentLevelId].nodes.find(x => x.id === selectedNodeId);
+  if (!n) return;
+  if (!PROJECT.levels[n.id]) {
+    PROJECT.levels[n.id] = {
+      title: n.label,
+      isShield: true,
+      hasPE: true,
+      nodes: [{ id: n.id + "_in", type: "breaker", label: "QF", desc: "Защита", p1: "C16", p2: "3×1,5", x: 300, y: 95, closed: true, parentId: null }]
+    };
+  }
+  navStack.push(n.id);
+  currentLevelId = n.id;
+  selectedNodeId = null;
+  closeInspector();
+  render();
+};
+
+function openNodeInspector(n) {
+  document.getElementById("inspector").classList.add("open");
+  document.getElementById("insp-title").textContent = n.label;
+  document.getElementById("f-label").value = n.label;
+  document.getElementById("f-desc").value = n.desc || "";
+  document.getElementById("f-p1").value = n.p1 || "";
+  document.getElementById("f-p2").value = n.p2 || "";
+  document.getElementById("parent-wrap").style.display = "block";
+  document.getElementById("del-btn").style.display = "block";
+  document.getElementById("drill-btn-wrap").style.display = UGO.isContainer(n.type) ? "block" : "none";
+  const opts = PROJECT.levels[currentLevelId].nodes.filter(x => x.id !== n.id).map(x => `<option value="${x.id}" ${x.id === n.parentId ? "selected" : ""}>${x.label}</option>`).join("");
+  document.getElementById("f-parent").innerHTML = `<option value="">— Источник —</option>` + opts;
+}
+
+function openCableInspector(ch) {
+  document.getElementById("inspector").classList.add("open");
+  document.getElementById("insp-title").textContent = ch.cab.label;
+  document.getElementById("f-label").value = ch.cab.label;
+  document.getElementById("f-desc").value = ch.cab.desc || "";
+  document.getElementById("f-p1").value = ch.cab.spec || "";
+  document.getElementById("f-p2").value = ch.cab.len || "";
+  document.getElementById("drill-btn-wrap").style.display = "none";
+  document.getElementById("parent-wrap").style.display = "none";
+  document.getElementById("del-btn").style.display = "none";
+}
+ window.closeInspector = () => document.getElementById("inspector").classList.remove("open");
+
+window.updateSelected = () => {
+  if (selectedNodeId) {
+    const n = PROJECT.levels[currentLevelId].nodes.find(x => x.id === selectedNodeId);
+    if (n) {
+      n.label = document.getElementById("f-label").value;
+      n.desc = document.getElementById("f-desc").value;
+      n.p1 = document.getElementById("f-p1").value;
+      n.p2 = document.getElementById("f-p2").value;
+    }
+  } else if (selectedCableChildId) {
+    const ch = PROJECT.levels[currentLevelId].nodes.find(x => x.id === selectedCableChildId);
+    if (ch) {
+      ch.cab.label = document.getElementById("f-label").value;
+      ch.cab.desc = document.getElementById("f-desc").value;
+      ch.cab.spec = document.getElementById("f-p1").value;
+      ch.cab.len = document.getElementById("f-p2").value;
+    }
+  }
+  render();
+};
+
+window.reconnectSelected = () => {
+  const n = PROJECT.levels[currentLevelId].nodes.find(x => x.id === selectedNodeId);
+  if (n) {
+    n.parentId = document.getElementById("f-parent").value || null;
+    render();
+  }
+};
+
+window.addNode = type => {
+  const lvl = PROJECT.levels[currentLevelId];
+  const id = "n_" + Date.now().toString(36) + Math.floor(Math.random() * 999);
+  const names = { tp: "ТП", vru: "ВРУ", shield: "ЩР", group: "Ветка", breaker: "QF", rcd: "QD", switch_1: "SA", switch_2: "SA-П", box: "КР", lamp: "EL", socket: "XS", motor: "M" };
+  const parentId = selectedNodeId || (lvl.nodes.length ? lvl.nodes[lvl.nodes.length - 1].id : null);
+  lvl.nodes.push({ id, type, label: `${names[type] || "Узел"} ${lvl.nodes.length + 1}`, desc: "", p1: type === "lamp" ? "24 Вт" : "C16", p2: "IP54", closed: true, parentId, x: 300, y: 200 });
+  selectedNodeId = id;
+  render();
+};
+
+window.deleteSelected = () => {
+  const lvl = PROJECT.levels[currentLevelId];
+  lvl.nodes.forEach(n => { if (n.parentId === selectedNodeId) n.parentId = null; });
+  lvl.nodes = lvl.nodes.filter(n => n.id !== selectedNodeId);
+  selectedNodeId = null;
+  closeInspector();
+  render();
+};
+
+window.runCommand = () => {
+  const inp = document.getElementById("prompt-input");
+  const res = OFFLINE_AI.execute(inp.value, PROJECT, currentLevelId);
+  if (res) {
+    if (res.resetNav) {
+      navStack = ["root"];
+      currentLevelId = "root";
+      closeInspector();
+    }
+    inp.value = "";
+    render();
+  }
+};
+
+window.exportJSON = () => prompt("JSON сети:", JSON.stringify(PROJECT, null, 2));
+window.resetDemo = () => location.reload();
+render();
+</script>
+
+<script>
+['ugo', 'ai', 'engine'].forEach(mod => {
+  const custom = localStorage.getItem('ecad_mod_' + mod);
+  const defCode = document.getElementById('default-' + mod).textContent;
+  try {
+    (0, eval)(custom || defCode);
+  } catch (err) {
+    localStorage.removeItem('ecad_mod_' + mod);
+    (0, eval)(defCode);
+  }
+});
+
+function openCodeModal() { document.getElementById('code-modal').classList.add('open'); loadModToBox(); }
+function closeCodeModal() { document.getElementById('code-modal').classList.remove('open'); }
+function loadModToBox() {
+  const mod = document.getElementById('mod-select').value;
+  document.getElementById('mod-textarea').value = localStorage.getItem('ecad_mod_' + mod) || document.getElementById('default-' + mod).textContent.trim();
+}
+function copyModCode() {
+  const ta = document.getElementById('mod-textarea');
+  ta.select();
+  document.execCommand('copy');
+  alert('Скопировано!');
+}
+function applyModCode() {
+  const mod = document.getElementById('mod-select').value;
+  const code = document.getElementById('mod-textarea').value.trim();
+  if (code) {
+    localStorage.setItem('ecad_mod_' + mod, code);
+    location.reload();
+  }
+}
+function resetModCode() {
+  localStorage.removeItem('ecad_mod_' + document.getElementById('mod-select').value);
+  location.reload();
+}
+</script>
+</body>
+</html>
