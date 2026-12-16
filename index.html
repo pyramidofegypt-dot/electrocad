@@ -7,12 +7,9 @@
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  .topbar { background: #1e293b; border-bottom: 1px solid #334155; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .topbar { background: #1e293b; border-bottom: 1px solid #334155; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
   .brand { font-weight: 800; font-size: 15px; color: #38bdf8; }
-  .top-actions { display: flex; gap: 4px; }
-  .prompt-box { display: flex; gap: 6px; width: 100%; }
-  .prompt-box input { flex: 1; min-width: 0; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+  .top-actions { display: flex; gap: 6px; }
   button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   button.sec { background: #334155; }
   .breadcrumbs { background: #1e293b; border-bottom: 1px solid #334155; padding: 6px 10px; font-size: 12px; display: flex; align-items: center; gap: 6px; color: #94a3b8; overflow-x: auto; white-space: nowrap; flex-shrink: 0; }
@@ -46,16 +43,10 @@
 </head>
 <body>
 <div class="topbar">
-  <div class="top-row">
-    <span class="brand">⚡ ElectroCAD</span>
-    <div class="top-actions">
-      <button class="sec" onclick="exportJSON()">JSON</button>
-      <button class="sec" onclick="resetDemo()">Сброс</button>
-    </div>
-  </div>
-  <div class="prompt-box">
-    <input id="prompt-input" type="text" placeholder="Команда (напр.: Расключи проходной свет через коробку)...">
-    <button onclick="runCommand()">Собрать</button>
+  <span class="brand">⚡ ElectroCAD</span>
+  <div class="top-actions">
+    <button class="sec" onclick="exportJSON()">JSON</button>
+    <button class="sec" onclick="resetDemo()">Сброс</button>
   </div>
 </div>
 <div class="breadcrumbs" id="breadcrumbs"></div>
@@ -97,8 +88,6 @@
   </div>
 </div>
 <script src="ugo.js"></script>
-<script src="ai.js"></script>
 <script src="engine.js"></script>
 </body>
- </html>
-     
+</html>
