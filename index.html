@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectroCAD — Проектирование электросетей</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .topbar { background: #1e293b; border-bottom: 1px solid #334155; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .brand { font-weight: 800; font-size: 15px; color: #38bdf8; }
+  .top-actions { display: flex; gap: 4px; }
+  .prompt-box { display: flex; gap: 6px; width: 100%; }
+  .prompt-box input { flex: 1; min-width: 0; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+  button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  button.sec { background: #334155; }
+  button.ai-btn { background: #0284c7; }
+  .breadcrumbs { background: #1e293b; border-bottom: 1px solid #334155; padding: 6px 10px; font-size: 12px; display: flex; align-items: center; gap: 6px; color: #94a3b8; overflow-x: auto; white-space: nowrap; flex-shrink: 0; }
+  .crumb { color: #38bdf8; cursor: pointer; font-weight: 600; }
+  .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
+  .palette { width: 175px; background: #1e293b; border-right: 1px solid #334155; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .palette-title { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; margin-top: 6px; }
+  .add-btn { background: #0f172a; border: 1px solid #334155; color: #e2e8f0; text-align: left; padding: 7px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .canvas-wrap { flex: 1; background: #f8fafc; position: relative; overflow: auto; -webkit-overflow-scrolling: touch; }
+  svg { display: block; margin: 0 auto; transform-origin: top left; }
+  .zoom-bar { position: fixed; right: 14px; bottom: 18px; z-index: 20; display: flex; gap: 6px; background: rgba(15,23,42,0.88); padding: 6px; border-radius: 8px; }
+  .zoom-bar button { padding: 6px 11px; font-size: 14px; background: #334155; }
+  .node-group, .cable-group { cursor: pointer; }
+  .node-selected rect, .node-selected circle { stroke: #2563eb !important; stroke-width: 3px !important; }
+  .cable-selected .sheath-outer { stroke: #2563eb !important; }
+  .label-main { font-size: 12px; font-weight: 700; fill: #0f172a; }
+  .label-sub { font-size: 10px; fill: #475569; }
+  .inspector { width: 290px; background: #1e293b; border-left: 1px solid #334155; padding: 12px; overflow-y: auto; display: none; flex-direction: column; gap: 8px; z-index: 30; }
+  .inspector.open { display: flex; }
+  .insp-header { font-size: 14px; font-weight: 700; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 6px; display: flex; justify-content: space-between; }
+  .field label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+  .field input, .field textarea, .field select { width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 6px 8px; border-radius: 5px; font-size: 12px; }
+  .field textarea { min-height: 55px; resize: vertical; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; display: none; justify-content: center; align-items: center; padding: 12px; }
+  .modal.open { display: flex; }
+  .modal-card { background: #1e293b; border: 1px solid #475569; border-radius: 10px; width: 100%; max-width: 500px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .modal-card textarea { width: 100%; height: 160px; background: #0f172a; color: #38bdf8; border: 1px solid #475569; border-radius: 6px; padding: 8px; font-family: monospace; font-size: 11px; }
+  @media (max-width: 768px) {
+    .workspace { flex-direction: column; }
+    .palette { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #334155; padding: 6px; flex-shrink: 0; }
+    .palette-title { display: none; }
+    .inspector { width: 100%; max-height: 46vh; border-left: none; border-top: 1px solid #334155; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="top-row">
+    <span class="brand">⚡ ElectroCAD</span>
+    <div class="top-actions">
+      <button class="ai-btn" onclick="openCodeModal()">🛠 ИИ-Код</button>
+      <button class="sec" onclick="exportJSON()">JSON</button>
+      <button class="sec" onclick="resetDemo()">Сброс</button>
+    </div>
+  </div>
+  <div class="prompt-box">
+    <input id="prompt-input" type="text" placeholder="Команда (напр.: Расключи проходной свет через коробку)...">
+    <button onclick="runCommand()">Собрать</button>
+  </div>
+</div>
+
+<div class="breadcrumbs" id="breadcrumbs"></div>
+
+<div class="workspace">
+  <div class="palette">
+    <div class="palette-title">Уровни и Ветки</div>
+    <button class="add-btn" onclick="addNode('tp')">+ ТП 10/0,4 кВ</button>
+    <button class="add-btn" onclick="addNode('vru')">+ ВРУ / ГРЩ</button>
+    <button class="add-btn" onclick="addNode('shield')">+ ЩР / ЩО / ЩС</button>
+    <button class="add-btn" style="border-color:#0284c7;color:#38bdf8;" onclick="addNode('group')">+ Ветка / Группа</button>
+    <div class="palette-title">Коммутация и Защита</div>
+    <button class="add-btn" onclick="addNode('breaker')">+ Автомат (QF)</button>
+    <button class="add-btn" onclick="addNode('rcd')">+ УЗО / Диф (QD)</button>
+    <button class="add-btn" onclick="addNode('switch_1')">+ Выключатель (SA)</button>
+    <button class="add-btn" onclick="addNode('switch_2')">+ Проходной выкл.</button>
+    <button class="add-btn" onclick="addNode('box')">+ Коробка (КР)</button>
+    <div class="palette-title">Потребители</div>
+    <button class="add-btn" onclick="addNode('lamp')">+ Светильник (EL)</button>
+    <button class="add-btn" onclick="addNode('socket')">+ Розетка (XS)</button>
+    <button class="add-btn" onclick="addNode('motor')">+ Двигатель (M)</button>
+  </div>
+
+  <div class="canvas-wrap" id="canvas-wrap">
+    <svg id="canvas"></svg>
+    <div class="zoom-bar">
+      <button onclick="changeZoom(-0.2)">−</button>
+      <button onclick="resetZoom()">100%</button>
+      <button onclick="changeZoom(0.2)">+</button>
+    </div>
+  </div>
+
+  <div class="inspector" id="inspector">
+    <div class="insp-header">
+      <span id="insp-title">Элемент</span>
+      <span style="cursor:pointer;color:#94a3b8;" onclick="closeInspector()">✕</span>
+    </div>
+    <div id="drill-btn-wrap" style="display:none;">
+      <button id="drill-btn" style="width:100%;background:#0284c7;" onclick="enterSelectedNode()">📂 Открыть схему</button>
+    </div>
+    <div class="field"><label>Обозначение</label><input id="f-label" type="text" oninput="updateSelected()"></div>
+    <div class="field"><label>Описание</label><textarea id="f-desc" oninput="updateSelected()"></textarea></div>
+    <div class="field"><label id="f-p1-lbl">Номинал / Мощность</label><input id="f-p1" type="text" oninput="updateSelected()"></div>
+    <div class="field"><label id="f-p2-lbl">Исполнение / Длина</label><input id="f-p2" type="text" oninput="updateSelected()"></div>
+    <div class="field" id="parent-wrap"><label>Подключить к выходу узла</label><select id="f-parent" onchange="reconnectSelected()"></select></div>
+    <button id="del-btn" style="background:#dc2626;margin-top:4px;" onclick="deleteSelected()">Удалить элемент</button>
+  </div>
+</div>
+
+<div class="modal" id="code-modal">
+  <div class="modal-card">
+    <div class="insp-header"><span>🛠 Обновление модулей (без Acode)</span><span style="cursor:pointer;" onclick="closeCodeModal()">✕</span></div>
+    <div class="field">
+      <label>Выберите модуль:</label>
+      <select id="mod-select" onchange="loadModToBox()">
+        <option value="ugo">UGO — Графика, провода, коробки, точки</option>
+        <option value="engine">ENGINE — Логика тока, клики, расстановка</option>
+        <option value="ai">AI — Команды генератора схем</option>
+      </select>
+    </div>
+    <button class="sec" onclick="copyModCode()">📋 Скопировать код модуля для отправки ИИ</button>
+    <div class="field">
+      <label>Или вставьте новый код от ИИ сюда:</label>
+      <textarea id="mod-textarea" placeholder="Вставьте обновлённый код от ИИ..."></textarea>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button style="flex:1;" onclick="applyModCode()">⚡ Применить и обновить</button>
+      <button class="sec" onclick="resetModCode()">Откат</button>
+    </div>
+  </div>
+</div>
+<script id="default-ugo" type="text/plain">
+window.UGO = {
+  isContainer(t) { return t === 'tp' || t === 'vru' || t === 'shield' || t === 'group'; },
+  renderBuses(w, hasPE) {
+    const peHtml = hasPE
+      ? `<g style="cursor:pointer;" onclick="togglePE()"><rect x="30" y="28" width="${w - 60}" height="10" rx="2" fill="#16a34a" stroke="#eab308" stroke-width="2" stroke-dasharray="8,4"/><text x="24" y="37" text-anchor="end" class="label-main" style="fill:#15803d;">PE</text></g>`
+      : `<text x="30" y="37" class="label-sub" style="cursor:pointer;fill:#64748b;" onclick="togglePE()">[+ Вернуть шину PE]</text>`;
+    return `<g><rect x="30" y="12" width="${w - 60}" height="10" rx="2" fill="#2563eb"/><text x="24" y="21" text-anchor="end" class="label-main" style="fill:#2563eb;">N</text>${peHtml}</g>`;
+  },
+  renderNode(n, state, sel, hasPE, ports) {
+    const sc = sel ? 'node-selected' : '', live = state.live, col = live ? '#dc2626' : '#64748b';
+    const bg = (live && n.type === 'lamp') ? '#fef08a' : '#ffffff';
+    const hw = (n.w || 84) / 2, hh = (n.h || 56) / 2;
+    let s = '';
+
+    if (n.type === 'tp') {
+      s = `<rect x="-55" y="-24" width="110" height="48" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><circle cx="-12" cy="0" r="12" fill="none" stroke="#0f172a" stroke-width="1.8"/><circle cx="12" cy="0" r="12" fill="none" stroke="#0f172a" stroke-width="1.8"/><text x="0" y="-31" text-anchor="middle" class="label-main">${n.label}</text><text x="64" y="-3" class="label-sub">${n.p1}</text><text x="64" y="11" class="label-sub">${n.p2}</text>`;
+    } else if (n.type === 'vru' || n.type === 'shield') {
+      s = `<rect x="-50" y="-24" width="100" height="48" rx="4" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/><line x1="-50" y1="12" x2="50" y2="-12" stroke="#94a3b8" stroke-width="1.2"/><text x="0" y="4" text-anchor="middle" class="label-main">${n.label}</text><text x="58" y="-4" class="label-sub">${n.p1}</text><text x="58" y="10" class="label-sub">${n.p2}</text>`;
+    } else if (n.type === 'group') {
+      s = `<rect x="-68" y="-24" width="136" height="48" rx="6" fill="#eff6ff" stroke="#0284c7" stroke-width="2"/><rect x="-62" y="-19" width="124" height="17" rx="3" fill="#dbeafe"/><text x="0" y="-7" text-anchor="middle" class="label-main" style="font-size:11px;fill:#1e3a8a;">${n.label}</text><text x="0" y="11" text-anchor="middle" class="label-sub">${n.p1} | ${n.p2}</text><text x="0" y="21" text-anchor="middle" style="font-size:9px;fill:#0284c7;font-weight:700;">[2× клик — открыть]</text>`;
+    } else if (n.type === 'breaker' || n.type === 'rcd' || n.type === 'switch_1') {
+      const bx = n.closed ? -12 : 2;
+      const pe = hasPE ? `<line x1="16" y1="${-hh}" x2="16" y2="${hh}" stroke="#16a34a" stroke-width="2.2"/><line x1="16" y1="${-hh}" x2="16" y2="${hh}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
+      s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="-12" y1="${-hh}" x2="-12" y2="-13" stroke="${col}" stroke-width="2.5"/><line x1="-12" y1="13" x2="-12" y2="${hh}" stroke="${n.closed ? col : '#64748b'}" stroke-width="2.5"/><circle cx="-12" cy="-13" r="3" fill="${col}"/><circle cx="-12" cy="13" r="3" fill="${n.closed ? col : '#64748b'}"/><line x1="-12" y1="13" x2="${bx}" y2="-13" stroke="${col}" stroke-width="2.5"/><line x1="4" y1="${-hh}" x2="4" y2="${hh}" stroke="#2563eb" stroke-width="2.2"/>${pe}<text x="${-hw - 8}" y="-2" text-anchor="end" class="label-main">${n.label}</text><text x="${-hw - 8}" y="11" text-anchor="end" class="label-sub">${n.p1} (${n.closed ? 'ВКЛ' : 'ОТКЛ'})</text>`;
+    } else if (n.type === 'switch_2') {
+      const tx = n.closed ? -18 : -8;
+      const pe = hasPE ? `<line x1="20" y1="${-hh}" x2="20" y2="${hh}" stroke="#16a34a" stroke-width="2.2"/><line x1="20" y1="${-hh}" x2="20" y2="${hh}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
+      if (state.role === 'sw2_second') {
+        s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="-18" y1="${-hh}" x2="-18" y2="-12" stroke="#16a34a" stroke-width="2.4"/><line x1="-8" y1="${-hh}" x2="-8" y2="-12" stroke="#9333ea" stroke-width="2.4"/><circle cx="-18" cy="-12" r="3.2" fill="#16a34a"/><circle cx="-8" cy="-12" r="3.2" fill="#9333ea"/><circle cx="-13" cy="13" r="3.2" fill="${col}"/><line x1="-13" y1="13" x2="${tx}" y2="-12" stroke="${col}" stroke-width="2.6"/><polyline points="-13,13 2,13 2,${hh}" fill="none" stroke="${col}" stroke-width="2.4"/><line x1="11" y1="${-hh}" x2="11" y2="${hh}" stroke="#2563eb" stroke-width="2.2"/>${pe}<text x="${-hw - 8}" y="-2" text-anchor="end" class="label-main">${n.label}</text><text x="${-hw - 8}" y="11" text-anchor="end" class="label-sub">${n.closed ? 'ПОЗ.1' : 'ПОЗ.2'}</text>`;
+      } else {
+        s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="-13" y1="${-hh}" x2="-13" y2="-13" stroke="${col}" stroke-width="2.5"/><circle cx="-13" cy="-13" r="3.2" fill="${col}"/><circle cx="-18" cy="12" r="3.2" fill="#16a34a"/><circle cx="-8" cy="12" r="3.2" fill="#9333ea"/><line x1="-18" y1="12" x2="-18" y2="${hh}" stroke="#16a34a" stroke-width="2.4"/><line x1="-8" y1="12" x2="-8" y2="${hh}" stroke="#9333ea" stroke-width="2.4"/><line x1="-13" y1="-13" x2="${tx}" y2="12" stroke="${col}" stroke-width="2.6"/><line x1="11" y1="${-hh}" x2="11" y2="${hh}" stroke="#2563eb" stroke-width="2.2"/>${pe}<text x="${-hw - 8}" y="-2" text-anchor="end" class="label-main">${n.label}</text><text x="${-hw - 8}" y="11" text-anchor="end" class="label-sub">${n.closed ? 'ПОЗ.1' : 'ПОЗ.2'}</text>`;
+      }
+    } else if (n.type === 'box') {
+      const hasBottom = (ports || []).some(pt => pt.side === 'bottom');
+      const sidePorts = (ports || []).filter(pt => pt.side === 'left' || pt.side === 'right');
+      let maxY = hasBottom ? hh : -hh + 16, internal = '';
+      const xL = state.hasTravelers ? 2 : -12, xN = state.hasTravelers ? 11 : 2, xPE = state.hasTravelers ? 20 : 14;
+      sidePorts.forEach(pt => {
+        const wallX = pt.side === 'left' ? -hw : hw;
+        if (pt.hasTravelers) {
+          const yT1 = pt.oy - 6, yT2 = pt.oy, yRet = pt.oy + 6;
+          maxY = Math.max(maxY, yT1, yT2, yRet);
+          internal += `<line x1="-18" y1="${yT1}" x2="${wallX}" y2="${yT1}" stroke="#16a34a" stroke-width="2.2"/><circle cx="-18" cy="${yT1}" r="3.6" fill="#16a34a"/><line x1="-8" y1="${yT2}" x2="${wallX}" y2="${yT2}" stroke="#9333ea" stroke-width="2.2"/><circle cx="-8" cy="${yT2}" r="3.6" fill="#9333ea"/><line x1="${xL}" y1="${yRet}" x2="${wallX}" y2="${yRet}" stroke="${col}" stroke-width="2.2"/><circle cx="${xL}" cy="${yRet}" r="3.6" fill="${col}"/>`;
+          if (hasPE) { const yPE = pt.oy + 12; maxY = Math.max(maxY, yPE); internal += `<line x1="${xPE}" y1="${yPE}" x2="${wallX}" y2="${yPE}" stroke="#16a34a" stroke-width="2.2"/><line x1="${xPE}" y1="${yPE}" x2="${wallX}" y2="${yPE}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/><circle cx="${xPE}" cy="${yPE}" r="3.6" fill="#16a34a"/>`; }
+        } else {
+          const yL = pt.oy - 5, yN = pt.oy + 1, yPE = pt.oy + 7;
+          maxY = Math.max(maxY, yL, yN, yPE);
+          internal += `<line x1="${xL}" y1="${yL}" x2="${wallX}" y2="${yL}" stroke="${col}" stroke-width="2.2"/><circle cx="${xL}" cy="${yL}" r="3.6" fill="${col}"/><line x1="${xN}" y1="${yN}" x2="${wallX}" y2="${yN}" stroke="#2563eb" stroke-width="2.2"/><circle cx="${xN}" cy="${yN}" r="3.6" fill="#2563eb"/>`;
+          if (hasPE) internal += `<line x1="${xPE}" y1="${yPE}" x2="${wallX}" y2="${yPE}" stroke="#16a34a" stroke-width="2.2"/><line x1="${xPE}" y1="${yPE}" x2="${wallX}" y2="${yPE}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/><circle cx="${xPE}" cy="${yPE}" r="3.6" fill="#16a34a"/>`;
+        }
+      });
+      if (state.hasTravelers) {
+        const endT = hasBottom ? hh : maxY;
+        internal += `<line x1="-18" y1="${-hh}" x2="-18" y2="${endT}" stroke="#16a34a" stroke-width="2.2"/><line x1="-8" y1="${-hh}" x2="-8" y2="${endT}" stroke="#9333ea" stroke-width="2.2"/>`;
+      }
+      const peMain = hasPE ? `<line x1="${xPE}" y1="${-hh}" x2="${xPE}" y2="${maxY}" stroke="#16a34a" stroke-width="2.2"/><line x1="${xPE}" y1="${-hh}" x2="${xPE}" y2="${maxY}" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/>` : '';
+      s = `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="4" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><line x1="${xL}" y1="${-hh}" x2="${xL}" y2="${maxY}" stroke="${col}" stroke-width="2.2"/><line x1="${xN}" y1="${-hh}" x2="${xN}" y2="${maxY}" stroke="#2563eb" stroke-width="2.2"/>${peMain}${internal}<text x="${-hw - 8}" y="${-hh + 14}" text-anchor="end" class="label-main">${n.label}</text>`;
+    } else if (n.type === 'lamp') {
+      const pe = hasPE ? `<line x1="10" y1="-28" x2="10" y2="-16" stroke="#16a34a" stroke-width="2.2"/><line x1="10" y1="-28" x2="10" y2="-16" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5,5"/><circle cx="10" cy="-16" r="3" fill="#16a34a"/>` : '';
+      s = `<line x1="-10" y1="-28" x2="-10" y2="-16" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-19" stroke="#2563eb" stroke-width="2.2"/>${pe}<circle cx="0" cy="0" r="19" fill="${bg}" stroke="#0f172a" stroke-width="2"/><line x1="-13" y1="-13" x2="13" y2="13" stroke="#0f172a" stroke-width="1.8"/><line x1="13" y1="-13" x2="-13" y2="13" stroke="#0f172a" stroke-width="1.8"/><circle cx="-10" cy="-16" r="3" fill="${col}"/><circle cx="0" cy="-19" r="3" fill="#2563eb"/><text x="26" y="4" class="label-main">${n.label}</text><text x="26" y="17" class="label-sub">${n.p1}</text>`;
+    } else if (n.type === 'socket') {
+      const pe = hasPE ? `<line x1="10" y1="-28" x2="10" y2="-18" stroke="#16a34a" stroke-width="2.2"/><line x1="0" y1="-7" x2="0" y2="-15" stroke="#16a34a" stroke-width="2.5"/><circle cx="10" cy="-15" r="2.8" fill="#16a34a"/>` : '';
+      s = `<line x1="-10" y1="-28" x2="-10" y2="-18" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-18" stroke="#2563eb" stroke-width="2.2"/>${pe}<rect x="-24" y="-18" width="48" height="38" rx="6" fill="#fff" stroke="#0f172a" stroke-width="1.8"/><path d="M -12 5 A 12 12 0 0 1 12 5" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="-10" cy="-15" r="2.8" fill="${col}"/><circle cx="0" cy="-15" r="2.8" fill="#2563eb"/><text x="32" y="4" class="label-main">${n.label}</text><text x="32" y="17" class="label-sub">${n.p1}</text>`;
+    } else if (n.type === 'motor') {
+      const pe = hasPE ? `<line x1="10" y1="-28" x2="10" y2="-18" stroke="#16a34a" stroke-width="2.2"/>` : '';
+      s = `<line x1="-10" y1="-28" x2="-10" y2="-18" stroke="${col}" stroke-width="2.2"/><line x1="0" y1="-28" x2="0" y2="-20" stroke="#2563eb" stroke-width="2.2"/>${pe}<circle cx="0" cy="0" r="20" fill="${live ? '#dcfce7' : '#fff'}" stroke="#0f172a" stroke-width="2"/><text x="0" y="5" text-anchor=
