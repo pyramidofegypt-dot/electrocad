@@ -87,7 +87,12 @@
     <button id="del-btn" style="background:#dc2626;margin-top:4px;" onclick="deleteSelected()">Удалить элемент</button>
   </div>
 </div>
-<script src="ugo.js"></script>
-<script src="engine.js"></script>
+<script>
+window.onerror = function(msg, src, line) {
+  alert("Ошибка в файле " + (src || "index.html") + " (строка " + line + "):\n" + msg);
+};
+</script>
+<script src="ugo.js?v=2"></script>
+<script src="engine.js?v=2"></script>
 </body>
 </html>
